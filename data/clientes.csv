@@ -1,0 +1,201 @@
+cliente_id,nome,cidade,segmento
+1,Cliente 001,Porto Alegre,varejo
+2,Cliente 002,São Paulo,corporativo
+3,Cliente 003,Rio de Janeiro,varejo
+4,Cliente 004,Rio de Janeiro,varejo
+5,Cliente 005,Porto Alegre,varejo
+6,Cliente 006,Recife,corporativo
+7,Cliente 007,São Paulo,varejo
+8,Cliente 008,São Paulo,varejo
+9,Cliente 009,Rio de Janeiro,varejo
+10,Cliente 010,Recife,varejo
+11,Cliente 011,Porto Alegre,corporativo
+12,Cliente 012,Rio de Janeiro,corporativo
+13,Cliente 013,Recife,corporativo
+14,Cliente 014,São Paulo,varejo
+15,Cliente 015,Porto Alegre,corporativo
+16,Cliente 016,Belo Horizonte,corporativo
+17,Cliente 017,Rio de Janeiro,varejo
+18,Cliente 018,Belo Horizonte,varejo
+19,Cliente 019,São Paulo,corporativo
+20,Cliente 020,São Paulo,corporativo
+21,Cliente 021,Belo Horizonte,corporativo
+22,Cliente 022,São Paulo,corporativo
+23,Cliente 023,Recife,varejo
+24,Cliente 024,Curitiba,varejo
+25,Cliente 025,Recife,corporativo
+26,Cliente 026,Porto Alegre,corporativo
+27,Cliente 027,Recife,varejo
+28,Cliente 028,Porto Alegre,varejo
+29,Cliente 029,São Paulo,varejo
+30,Cliente 030,Belo Horizonte,varejo
+31,Cliente 031,Rio de Janeiro,varejo
+32,Cliente 032,Curitiba,corporativo
+33,Cliente 033,Curitiba,corporativo
+34,Cliente 034,Rio de Janeiro,corporativo
+35,Cliente 035,Belo Horizonte,varejo
+36,Cliente 036,Porto Alegre,corporativo
+37,Cliente 037,Porto Alegre,varejo
+38,Cliente 038,Recife,varejo
+39,Cliente 039,Recife,varejo
+40,Cliente 040,Rio de Janeiro,corporativo
+41,Cliente 041,Curitiba,corporativo
+42,Cliente 042,Porto Alegre,varejo
+43,Cliente 043,Porto Alegre,corporativo
+44,Cliente 044,São Paulo,varejo
+45,Cliente 045,São Paulo,corporativo
+46,Cliente 046,Curitiba,corporativo
+47,Cliente 047,São Paulo,varejo
+48,Cliente 048,Recife,corporativo
+49,Cliente 049,Rio de Janeiro,corporativo
+50,Cliente 050,Curitiba,corporativo
+51,Cliente 051,Rio de Janeiro,corporativo
+52,Cliente 052,Rio de Janeiro,varejo
+53,Cliente 053,Porto Alegre,corporativo
+54,Cliente 054,Porto Alegre,corporativo
+55,Cliente 055,Recife,corporativo
+56,Cliente 056,Belo Horizonte,varejo
+57,Cliente 057,Rio de Janeiro,corporativo
+58,Cliente 058,São Paulo,varejo
+59,Cliente 059,São Paulo,varejo
+60,Cliente 060,Porto Alegre,varejo
+61,Cliente 061,Porto Alegre,corporativo
+62,Cliente 062,Recife,varejo
+63,Cliente 063,Curitiba,corporativo
+64,Cliente 064,Recife,corporativo
+65,Cliente 065,Recife,corporativo
+66,Cliente 066,Recife,varejo
+67,Cliente 067,Porto Alegre,varejo
+68,Cliente 068,Porto Alegre,corporativo
+69,Cliente 069,Porto Alegre,corporativo
+70,Cliente 070,São Paulo,corporativo
+71,Cliente 071,Curitiba,varejo
+72,Cliente 072,Curitiba,varejo
+73,Cliente 073,Porto Alegre,corporativo
+74,Cliente 074,Recife,varejo
+75,Cliente 075,Recife,varejo
+76,Cliente 076,Porto Alegre,corporativo
+77,Cliente 077,Porto Alegre,varejo
+78,Cliente 078,Rio de Janeiro,corporativo
+79,Cliente 079,Rio de Janeiro,varejo
+80,Cliente 080,Recife,corporativo
+81,Cliente 081,Curitiba,varejo
+82,Cliente 082,São Paulo,corporativo
+83,Cliente 083,Belo Horizonte,varejo
+84,Cliente 084,São Paulo,varejo
+85,Cliente 085,Recife,varejo
+86,Cliente 086,São Paulo,corporativo
+87,Cliente 087,São Paulo,varejo
+88,Cliente 088,Rio de Janeiro,corporativo
+89,Cliente 089,Recife,varejo
+90,Cliente 090,Belo Horizonte,corporativo
+91,Cliente 091,Rio de Janeiro,varejo
+92,Cliente 092,Porto Alegre,corporativo
+93,Cliente 093,Curitiba,corporativo
+94,Cliente 094,Curitiba,corporativo
+95,Cliente 095,São Paulo,varejo
+96,Cliente 096,Rio de Janeiro,varejo
+97,Cliente 097,Belo Horizonte,varejo
+98,Cliente 098,Recife,varejo
+99,Cliente 099,Recife,varejo
+100,Cliente 100,São Paulo,varejo
+101,Cliente 101,Porto Alegre,varejo
+102,Cliente 102,Rio de Janeiro,varejo
+103,Cliente 103,São Paulo,corporativo
+104,Cliente 104,São Paulo,varejo
+105,Cliente 105,Belo Horizonte,corporativo
+106,Cliente 106,Rio de Janeiro,varejo
+107,Cliente 107,Porto Alegre,corporativo
+108,Cliente 108,Rio de Janeiro,corporativo
+109,Cliente 109,Curitiba,varejo
+110,Cliente 110,São Paulo,varejo
+111,Cliente 111,Porto Alegre,corporativo
+112,Cliente 112,Belo Horizonte,corporativo
+113,Cliente 113,Curitiba,corporativo
+114,Cliente 114,Porto Alegre,varejo
+115,Cliente 115,Porto Alegre,varejo
+116,Cliente 116,São Paulo,corporativo
+117,Cliente 117,Porto Alegre,corporativo
+118,Cliente 118,São Paulo,varejo
+119,Cliente 119,Rio de Janeiro,varejo
+120,Cliente 120,Recife,corporativo
+121,Cliente 121,Rio de Janeiro,corporativo
+122,Cliente 122,Rio de Janeiro,corporativo
+123,Cliente 123,Curitiba,varejo
+124,Cliente 124,São Paulo,corporativo
+125,Cliente 125,Recife,varejo
+126,Cliente 126,São Paulo,varejo
+127,Cliente 127,São Paulo,varejo
+128,Cliente 128,Rio de Janeiro,corporativo
+129,Cliente 129,Curitiba,corporativo
+130,Cliente 130,Rio de Janeiro,corporativo
+131,Cliente 131,São Paulo,varejo
+132,Cliente 132,Curitiba,varejo
+133,Cliente 133,Curitiba,corporativo
+134,Cliente 134,Curitiba,corporativo
+135,Cliente 135,Curitiba,corporativo
+136,Cliente 136,Rio de Janeiro,varejo
+137,Cliente 137,Belo Horizonte,varejo
+138,Cliente 138,São Paulo,varejo
+139,Cliente 139,Porto Alegre,corporativo
+140,Cliente 140,São Paulo,varejo
+141,Cliente 141,Recife,corporativo
+142,Cliente 142,Recife,varejo
+143,Cliente 143,São Paulo,varejo
+144,Cliente 144,Rio de Janeiro,varejo
+145,Cliente 145,Recife,varejo
+146,Cliente 146,Porto Alegre,varejo
+147,Cliente 147,Curitiba,varejo
+148,Cliente 148,Recife,varejo
+149,Cliente 149,Recife,varejo
+150,Cliente 150,Recife,varejo
+151,Cliente 151,Curitiba,corporativo
+152,Cliente 152,Belo Horizonte,varejo
+153,Cliente 153,Porto Alegre,corporativo
+154,Cliente 154,Rio de Janeiro,corporativo
+155,Cliente 155,Curitiba,varejo
+156,Cliente 156,Porto Alegre,corporativo
+157,Cliente 157,Curitiba,corporativo
+158,Cliente 158,São Paulo,varejo
+159,Cliente 159,Curitiba,varejo
+160,Cliente 160,São Paulo,varejo
+161,Cliente 161,Recife,corporativo
+162,Cliente 162,Rio de Janeiro,corporativo
+163,Cliente 163,São Paulo,varejo
+164,Cliente 164,Belo Horizonte,corporativo
+165,Cliente 165,Rio de Janeiro,corporativo
+166,Cliente 166,Recife,corporativo
+167,Cliente 167,Recife,varejo
+168,Cliente 168,Porto Alegre,corporativo
+169,Cliente 169,Porto Alegre,varejo
+170,Cliente 170,Rio de Janeiro,corporativo
+171,Cliente 171,São Paulo,varejo
+172,Cliente 172,Porto Alegre,varejo
+173,Cliente 173,Belo Horizonte,corporativo
+174,Cliente 174,Recife,varejo
+175,Cliente 175,Porto Alegre,corporativo
+176,Cliente 176,Rio de Janeiro,corporativo
+177,Cliente 177,Recife,corporativo
+178,Cliente 178,Belo Horizonte,varejo
+179,Cliente 179,São Paulo,corporativo
+180,Cliente 180,Belo Horizonte,varejo
+181,Cliente 181,São Paulo,corporativo
+182,Cliente 182,Rio de Janeiro,corporativo
+183,Cliente 183,Rio de Janeiro,corporativo
+184,Cliente 184,Recife,corporativo
+185,Cliente 185,Recife,varejo
+186,Cliente 186,São Paulo,varejo
+187,Cliente 187,Porto Alegre,varejo
+188,Cliente 188,Recife,varejo
+189,Cliente 189,Belo Horizonte,varejo
+190,Cliente 190,Curitiba,varejo
+191,Cliente 191,São Paulo,corporativo
+192,Cliente 192,Belo Horizonte,varejo
+193,Cliente 193,Belo Horizonte,varejo
+194,Cliente 194,Porto Alegre,varejo
+195,Cliente 195,Porto Alegre,varejo
+196,Cliente 196,Belo Horizonte,corporativo
+197,Cliente 197,Recife,varejo
+198,Cliente 198,Rio de Janeiro,varejo
+199,Cliente 199,Rio de Janeiro,corporativo
+200,Cliente 200,São Paulo,varejo

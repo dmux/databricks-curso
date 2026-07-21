@@ -1,0 +1,324 @@
+name: databricks-curso
+
+# ============================================================================
+# Ambiente Databricks local para curso + treinamento.
+#
+#   Perfis:
+#     core -> postgres, ministack, unitycatalog(+ui), spark, jupyter
+#     full -> tudo do core + airflow + marquez(openlineage) + openarchflow
+#
+#   Suba o essencial:   docker compose --profile core up -d
+#   Suba tudo:          docker compose --profile full up -d   (make up-full)
+# ============================================================================
+
+x-aws-env: &aws-env
+  AWS_ACCESS_KEY_ID: test
+  AWS_SECRET_ACCESS_KEY: test
+  AWS_DEFAULT_REGION: us-east-1
+  AWS_REGION: us-east-1
+  # Endpoint FIXO da rede interna. Não use ${AWS_ENDPOINT_URL} aqui: uma var de
+  # mesmo nome no shell do host tem precedência sobre o .env e apontaria p/ localhost.
+  AWS_ENDPOINT_URL: http://ministack:4566
+  AWS_ENDPOINT_URL_S3: http://ministack:4566
+
+networks:
+  databricks-net:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  ministack_data:
+  unitycatalog_data:
+
+services:
+
+  # ------------------------------------------------------------------ #
+  # PostgreSQL — backend de metadados (UC, Airflow, Marquez)            #
+  # ------------------------------------------------------------------ #
+  postgres:
+    image: postgres:16
+    profiles: [core, full]
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-metastore}
+    ports:
+      - "${PORT_POSTGRES:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init-postgres.sql:/docker-entrypoint-initdb.d/init-postgres.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks: [databricks-net]
+
+  # ------------------------------------------------------------------ #
+  # Ministack — emulador AWS: S3 (data lake) + Glue + IAM/STS           #
+  # ------------------------------------------------------------------ #
+  ministack:
+    image: ${MINISTACK_IMAGE:-ministackorg/ministack:full}
+    profiles: [core, full]
+    environment:
+      GATEWAY_PORT: 4566
+    ports:
+      - "${PORT_MINISTACK:-4566}:4566"
+    volumes:
+      - ministack_data:/data
+    healthcheck:
+      # a imagem do Ministack traz python3 (sem curl/wget)
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://localhost:4566/health')\" || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [databricks-net]
+
+  # Job one-shot: cria buckets do data lake, Glue databases e role IAM
+  ministack-init:
+    image: amazon/aws-cli:2.15.30
+    profiles: [core, full]
+    depends_on:
+      ministack:
+        condition: service_healthy
+    environment:
+      <<: *aws-env
+      BUCKET_BRONZE: ${BUCKET_BRONZE:-bronze}
+      BUCKET_SILVER: ${BUCKET_SILVER:-silver}
+      BUCKET_GOLD: ${BUCKET_GOLD:-gold}
+      BUCKET_WAREHOUSE: ${BUCKET_WAREHOUSE:-uc-warehouse}
+    entrypoint: ["/bin/sh", "/scripts/init-ministack.sh"]
+    volumes:
+      - ./scripts:/scripts:ro
+    networks: [databricks-net]
+
+  # ------------------------------------------------------------------ #
+  # Unity Catalog — server + UI                                        #
+  # ------------------------------------------------------------------ #
+  unitycatalog:
+    image: unitycatalog/unitycatalog:${UC_IMAGE_TAG:-latest}
+    profiles: [core, full]
+    depends_on:
+      ministack:
+        condition: service_healthy
+    environment:
+      <<: *aws-env
+    ports:
+      - "${PORT_UC_SERVER:-8080}:8080"
+    volumes:
+      - ./config/unitycatalog/etc/conf:/opt/unitycatalog/etc/conf
+      - unitycatalog_data:/opt/unitycatalog/etc/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8080/api/2.1/unity-catalog/catalogs || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    networks:
+      databricks-net:
+        # a UI oficial faz proxy para o host "server"; expomos esse alias
+        aliases: [server]
+
+  unitycatalog-ui:
+    image: unitycatalog/unitycatalog-ui:main
+    profiles: [core, full]
+    depends_on:
+      - unitycatalog
+    environment:
+      PROXY_HOST: unitycatalog
+      PROXY_PORT: "8080"
+    ports:
+      - "${PORT_UC_UI:-3000}:3000"
+    networks: [databricks-net]
+
+  # ------------------------------------------------------------------ #
+  # Spark — master, worker e Spark Connect server                      #
+  # ------------------------------------------------------------------ #
+  spark-master:
+    build:
+      context: ./docker/spark
+      args:
+        SPARK_VERSION: ${SPARK_VERSION:-3.5.3}
+    image: databricks-curso/spark:${SPARK_VERSION:-3.5.3}
+    profiles: [core, full]
+    environment:
+      SPARK_MODE: master
+    ports:
+      - "${PORT_SPARK_MASTER_UI:-8081}:8080"
+      - "7077:7077"
+    volumes:
+      - ./config/spark/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro
+      - ./data:/opt/data
+    networks: [databricks-net]
+
+  spark-worker:
+    image: databricks-curso/spark:${SPARK_VERSION:-3.5.3}
+    profiles: [core, full]
+    depends_on:
+      - spark-master
+    environment:
+      SPARK_MODE: worker
+      SPARK_MASTER_URL: spark://spark-master:7077
+    ports:
+      - "${PORT_SPARK_WORKER_UI:-8084}:8081"
+    volumes:
+      - ./config/spark/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro
+      - ./data:/opt/data
+    networks: [databricks-net]
+
+  spark-connect:
+    image: databricks-curso/spark:${SPARK_VERSION:-3.5.3}
+    profiles: [core, full]
+    depends_on:
+      unitycatalog:
+        condition: service_started
+      ministack:
+        condition: service_healthy
+    environment:
+      <<: *aws-env
+      SPARK_MODE: connect
+      DELTA_VERSION: ${DELTA_VERSION:-3.2.1}
+      UC_SPARK_CONNECTOR: ${UC_SPARK_CONNECTOR:-0.2.1}
+      HADOOP_AWS_VERSION: ${HADOOP_AWS_VERSION:-3.3.4}
+      AWS_SDK_BUNDLE_VERSION: ${AWS_SDK_BUNDLE_VERSION:-1.12.262}
+      OPENLINEAGE_VERSION: ${OPENLINEAGE_VERSION:-1.34.0}
+      # OpenLineage vai para o Marquez apenas quando o perfil full estiver ativo
+      OPENLINEAGE_URL: http://marquez:5000
+    ports:
+      - "${PORT_SPARK_CONNECT:-15002}:15002"
+    volumes:
+      - ./config/spark/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro
+      - ./data:/opt/data
+    networks: [databricks-net]
+
+  # ------------------------------------------------------------------ #
+  # JupyterLab — "workspace" de notebooks (cliente Spark Connect)      #
+  # ------------------------------------------------------------------ #
+  jupyter:
+    build:
+      context: ./docker/jupyter
+    profiles: [core, full]
+    depends_on:
+      - spark-connect
+    environment:
+      <<: *aws-env
+      SPARK_CONNECT_URL: sc://spark-connect:15002
+      UC_SERVER_URL: http://unitycatalog:8080
+    ports:
+      - "${PORT_JUPYTER:-8888}:8888"
+    volumes:
+      - ./notebooks:/home/jovyan/notebooks
+      - ./data:/home/jovyan/data
+    networks: [databricks-net]
+
+  # ------------------------------------------------------------------ #
+  # Airflow — orquestração (LocalExecutor) + OpenLineage               #
+  # ------------------------------------------------------------------ #
+  airflow-init:
+    build:
+      context: ./docker/airflow
+      args:
+        AIRFLOW_VERSION: ${AIRFLOW_VERSION:-2.10.3}
+    image: databricks-curso/airflow:${AIRFLOW_VERSION:-2.10.3}
+    profiles: [full]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment: &airflow-env
+      <<: *aws-env
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/airflow
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__WEBSERVER__EXPOSE_CONFIG: "true"
+      AIRFLOW__OPENLINEAGE__TRANSPORT: '{"type": "http", "url": "http://marquez:5000", "endpoint": "api/v1/lineage"}'
+      AIRFLOW__OPENLINEAGE__NAMESPACE: databricks-curso
+      _AIRFLOW_WWW_USER_USERNAME: admin
+      _AIRFLOW_WWW_USER_PASSWORD: admin
+    entrypoint: /bin/bash
+    command: -c "airflow db migrate && airflow users create --username admin --password admin --firstname admin --lastname admin --role Admin --email admin@example.com || true"
+    volumes:
+      - ./dags:/opt/airflow/dags
+    networks: [databricks-net]
+
+  airflow-webserver:
+    image: databricks-curso/airflow:${AIRFLOW_VERSION:-2.10.3}
+    profiles: [full]
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
+    environment: *airflow-env
+    command: webserver
+    ports:
+      - "${PORT_AIRFLOW:-8082}:8080"
+    volumes:
+      - ./dags:/opt/airflow/dags
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8080/health || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+    networks: [databricks-net]
+
+  airflow-scheduler:
+    image: databricks-curso/airflow:${AIRFLOW_VERSION:-2.10.3}
+    profiles: [full]
+    depends_on:
+      airflow-webserver:
+        condition: service_started
+    environment: *airflow-env
+    command: scheduler
+    volumes:
+      - ./dags:/opt/airflow/dags
+    networks: [databricks-net]
+
+  # ------------------------------------------------------------------ #
+  # Marquez — backend + UI de data lineage (OpenLineage)               #
+  # ------------------------------------------------------------------ #
+  marquez:
+    image: marquezproject/marquez:0.50.0
+    profiles: [full]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: marquez
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    ports:
+      - "${PORT_MARQUEZ_API:-5000}:5000"
+      - "${PORT_MARQUEZ_ADMIN:-5001}:5001"
+    # a imagem tenta migrar/aguardar o Postgres; wait-for embutido no entrypoint
+    networks: [databricks-net]
+
+  marquez-web:
+    image: marquezproject/marquez-web:0.50.0
+    profiles: [full]
+    depends_on:
+      - marquez
+    environment:
+      MARQUEZ_HOST: marquez
+      MARQUEZ_PORT: 5000
+    ports:
+      - "${PORT_MARQUEZ_WEB:-3001}:3000"
+    networks: [databricks-net]
+
+  # ------------------------------------------------------------------ #
+  # OpenArchFlow — design NL->diagrama AWS->Terraform->Ministack        #
+  # ------------------------------------------------------------------ #
+  openarchflow:
+    build:
+      context: ./docker/openarchflow
+      args:
+        OPENARCHFLOW_REPO: ${OPENARCHFLOW_REPO:-https://github.com/dmux/OpenArchFlow.git}
+        OPENARCHFLOW_REF: ${OPENARCHFLOW_REF:-main}
+    profiles: [full]
+    depends_on:
+      ministack:
+        condition: service_healthy
+    environment:
+      <<: *aws-env
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    ports:
+      - "${PORT_OPENARCHFLOW:-3002}:3000"
+    networks: [databricks-net]

@@ -1,0 +1,5 @@
+.env
+.ivy2/
+**/.ipynb_checkpoints/
+__pycache__/
+*.pyc
